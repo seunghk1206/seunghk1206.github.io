@@ -384,3 +384,14 @@ svg#nudge { min-width: 900px; }
 svg#tracker-flow { min-width: 980px; }
 .shots.tracker { grid-template-columns: 1066fr 1735fr; }
 @media (max-width: 760px) { .shots.tracker { grid-template-columns: 1fr; } }
+
+/* ───────────── logo ─────────────
+   The seal 炫 (빛날 현, to shine) beside the name. Its colours follow the theme. assets/logo.svg is the same drawing for the browser tab. */
+:root { --lg-fire: #99f6e4; --lg-ink: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-fire: #0b4a45; --lg-ink: #12161d; } }
+:root[data-theme="dark"] { --lg-fire: #0b4a45; --lg-ink: #12161d; }
+.logo { width: 1.05em; height: 1.05em; margin-right: .32em; vertical-align: -0.2em; }
+.logo .lg-tile { fill: var(--accent); }
+.logo .lg-fire { stroke: var(--lg-fire); }
+.logo .lg-ink { stroke: var(--lg-ink); }
+.intro h1 .logo { width: .82em; height: .82em; vertical-align: -0.09em; margin-right: .22em; }
