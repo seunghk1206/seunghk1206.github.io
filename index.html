@@ -23,7 +23,7 @@
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Site">
   <a class="home" href="index.html" aria-current="page">Seunghyeon Kim</a>
-  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="verse-tracker.html">Bible verse tracker<span>2026</span></a></li><li><a href="proposed.html">Proposed ideas<span>proposed</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
   <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
 </nav>
 <div class="page">
@@ -108,6 +108,36 @@
       <div class="demo" data-demo="schedule"></div>
       <ul class="pv-contents"><li>The two-expert sampler and the handoff between them</li><li>What I did, and where the results stood</li><li>Why it stopped: FixAnything came out and was the better alternative</li></ul>
       <a class="pv-open" href="sparse-view.html">Open sparse-view generation pipeline</a>
+    </div>
+  </li>
+  <li class="proj" data-key="verse-tracker">
+    <a class="row" href="verse-tracker.html"><span class="name">Bible verse tracker</span><span class="when">2026</span><span class="what">Listens to a sermon and tracks the verses that are referenced or quoted</span></a>
+    <div class="preview">
+      <div class="demo" data-demo="shots">
+  <div class="tabs">
+    <button type="button" aria-pressed="true" data-src="assets/tracker-main.webp" data-alt="Main page: the current verse, the live transcript and the verse history.">English</button>
+    <button type="button" aria-pressed="false" data-src="assets/tracker-korean.webp" data-alt="Main page in Korean, with verses from the Korean Revised Version.">Korean</button>
+    <button type="button" aria-pressed="false" data-src="assets/tracker-admin.webp" data-alt="Admin page: speech model sizes, with one recommended for the machine.">Admin</button>
+  </div>
+  <img class="shot" src="assets/tracker-main.webp" width="2160" height="1245" alt="Main page: the current verse, the live transcript and the verse history.">
+</div>
+      <ul class="pv-contents"><li>From the microphone to a verse on screen</li><li>Matching a spoken reference, and matching a quoted verse</li><li>English and Korean, and settings that fit the machine</li></ul>
+      <a class="pv-open" href="verse-tracker.html">Open the Bible verse tracker</a>
+    </div>
+  </li>
+  <li class="proj" data-key="proposed">
+    <a class="row" href="proposed.html"><span class="name">Proposed ideas</span><span class="when">2026, proposed</span><span class="what">Three ideas and the motivation behind each. Proposed, not finished work.</span></a>
+    <div class="preview">
+      <div class="demo">
+        <p class="cap">Three ideas I have proposed. None is finished, and none has a result I would claim.</p>
+        <dl class="pv-ideas">
+          <dt>Multi-agent reconstruction across sensors</dt><dd>One shared 3D map from agents that do not carry the same camera, such as RGB and thermal.</dd>
+          <dt>Flow nudging</dt><dd>Regional image editing with one reference image per region, without training.</dd>
+          <dt>SAR to 3D</dt><dd>A 3D scene from one radar satellite image, trained the way Sat3DGen is trained.</dd>
+        </dl>
+      </div>
+      <ul class="pv-contents"><li>The problem each idea starts from</li><li>Why I think the approach is worth trying</li><li>What exists so far, and what has not been run</li><li>Why they stay proposals for now</li></ul>
+      <a class="pv-open" href="proposed.html">Open proposed ideas</a>
     </div>
   </li>
 </ul>

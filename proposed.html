@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposed ideas | Seunghyeon Kim</title>
+<meta name="description" content="Three ideas I have proposed and why I think each is worth trying. None of them is finished work.">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Calibri is used where it is installed (Windows, Office on Mac). Carlito has the same metrics and is loaded only when Calibri is missing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<!-- Background photo for this page. It borrows the home page's photo: save a photo as assets/bg-proposed.jpg and change the name below to give this page its own. -->
+<style>body::before { background-image: url("assets/bg-index.jpg"); background-position: 50% top; }</style>
+<noscript><style>.page { margin-top: clamp(150px, 27vh, 280px); }</style></noscript>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+  <svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" pathLength="100"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Site">
+  <a class="home" href="index.html">Seunghyeon Kim</a>
+  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="verse-tracker.html">Bible verse tracker<span>2026</span></a></li><li><a href="proposed.html" aria-current="page">Proposed ideas<span>proposed</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
+</nav>
+<div class="page">
+<a class="crumb" href="index.html">Seunghyeon Kim</a>
+<main>
+<section class="project" id="proposed">
+  <div class="sec-head"><h1 class="ptitle">Proposed ideas</h1><span class="when">2026, proposed</span></div>
+  <div class="callout">
+    <h3>These are proposals</h3>
+    <p>The three ideas on this page are proposed. None of them is finished work, and none has a result I would claim. This page explains the motivation: what problem each one starts from and why I think the approach is worth trying.</p>
+    <p>They stay proposals for now because I do not yet have a full grasp of the concepts they rest on. I plan to attempt them during or after my Master of Computer Science (MCS) program at the University of Illinois Urbana-Champaign.</p>
+    <p>Where code exists, it is there to test the idea. I say for each idea what exists and what has not been run.</p>
+  </div>
+  <ul class="toc ideas-toc">
+    <li><a href="#magist3r">
+      <span class="name">Multi-agent reconstruction across sensors</span><span class="what">One shared 3D map from agents that do not carry the same camera</span><span class="when">proposed</span></a></li>
+    <li><a href="#flow-nudging"><span class="name">Flow nudging</span><span class="what">Regional image editing with one reference image per region, without training</span><span class="when">proposed</span></a></li>
+    <li><a href="#sar-to-3d"><span class="name">SAR to 3D</span><span class="what">A 3D scene from one radar satellite image, trained the way Sat3DGen is trained</span><span class="when">proposed</span></a></li>
+  </ul>
+</section>
+
+<section class="idea" id="magist3r">
+  <h2>Multi-agent reconstruction across sensors <span class="tag">Proposed</span></h2>
+  <div class="measure">
+    <h3>Motivation</h3>
+    <p><a href="https://arxiv.org/abs/2607.15211">MAGiSt3R</a> (Gong et al., 2026) takes monocular RGB video from several cameras that explore one indoor scene at the same time. It returns a single point map in one coordinate frame, together with every camera's trajectory, without per-scene optimization. Each camera is an agent, and the hard part is merging what the agents see into one map.</p>
+    <p>The method assumes that every agent sees the scene the same way. Its paper says it is not meant for agents that face very different conditions. A real team does not always meet that assumption. One agent may carry an RGB camera and another a thermal camera, which keeps working in the dark where RGB does not. I want agents that do not share a sensor to still build one map.</p>
+    <p>The authors' code was not released when I checked in November 2026, so the proposal starts with a re-implementation from the paper. That gives a baseline to measure against and a system I can change.</p>
+    <h3>Where the sensor matters</h3>
+    <p>Going through the pipeline stage by stage shows that most of it reads pixels, and one channel does not.</p>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow words">
+      <caption>Stages of the MAGiSt3R pipeline and whether each depends on what the image looks like.</caption>
+      <thead><tr><th>Stage</th><th>Component</th><th>Depends on pixels</th></tr></thead>
+      <tbody>
+        <tr><td>Front-end</td><td>VGGT: depth, cameras, camera tokens</td><td>Yes. Everything after it inherits its errors.</td></tr>
+        <tr><td>Loop detection</td><td>An image descriptor compared against a fixed threshold</td><td>Yes</td></tr>
+        <tr><td>Merging</td><td>Appearance tokens of the merging model</td><td>Yes</td></tr>
+        <tr><td>Merging</td><td>Geometry tokens, taken from point maps</td><td class="key">No, given a working front-end</td></tr>
+        <tr><td>Back-end</td><td>Pose graph</td><td class="key">No</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="measure">
+    <p style="margin-top:16px">A first probe supports this reading. I replaced one agent's video with synthetic stand-ins for another sensor: a dark and noisy version, a thermal-like version and an edges-only version. With these, the two agents were never merged. No loop between them was detected, and the merger failed even when it was handed the correct pair. The stand-ins imitate what breaks appearance matching, not the physics of a real sensor, so the probe only shows where the pipeline breaks.</p>
+    <h3>What I propose</h3>
+    <ol class="plain">
+      <li>Re-implement MAGiSt3R from the paper and reproduce its RGB results as the baseline.</li>
+      <li>Replace the front-end with a thermal-capable variant for thermal agents, and train the merger on mixed RGB and thermal inputs.</li>
+      <li>Replace the image descriptor with a cross-modal one for loop detection, and verify each proposed loop instead of trusting a similarity threshold.</li>
+      <li>Train the merger to register submaps across the sensor gap. Paired RGB and thermal recordings can be split into single-sensor agents, the same way MAGiSt3R splits a trajectory into simulated agents.</li>
+    </ol>
+    <h3>What is missing</h3>
+    <p>I found no multi-agent benchmark with real RGB and thermal agents, and no dataset with pixel-registered RGB and thermal video that also has depth and poses. The evaluation protocol is part of the proposal and still has to be defined.</p>
+    <h3>Where it stands</h3>
+    <p>Proposed. A re-implementation and first experiments exist. They are preliminary: the merger has not been trained on the paper's full training data, and there is no agreed way to score a cross-sensor result yet. I report no result here.</p>
+  </div>
+</section>
+
+<section class="idea" id="flow-nudging">
+  <h2>Flow nudging <span class="tag">Proposed</span></h2>
+  <div class="measure">
+    <h3>Motivation</h3>
+    <p>I want to start from an existing image and edit several regions of it at once, where each region gets its own reference image, its own prompt and its own strength. The rest of the image should stay as it is.</p>
+    <p>Current editing models accept several reference images in one pass. The prompt then has to sort them out: the dog on the left is the dog in image 2, the dog on the right is the dog in image 3. All references share one attention, so they compete. I expect identities to mix or to drift toward a generic member of the class, and I expect it most when two subjects belong to the same class. The same single pass also decides where each subject goes and repaints the background.</p>
+    <p>The same models are good at a simpler job: one reference image, one instruction. The idea is to use only that job.</p>
+    <h3>The idea</h3>
+    <p>One global pass carries the whole image. Each region gets its own pass, which sees the source and that region's reference and nothing else. The passes are combined in velocity space: inside a region's mask, the global velocity is nudged by the difference between that region's pass and the global pass.</p>
+    <p class="formula">v = v<sub>g</sub> + Σ<sub>i</sub> w<sub>i</sub> M<sub>i</sub> (v<sub>i</sub> − v<sub>g</sub>)</p>
+    <p>The masks only place each correction. No attention is masked, and no pass ever sees two subject references, so two identities have nowhere to mix. Nothing is trained.</p>
+  </div>
+  <figure>
+    <div class="frame">
+      <svg class="dgm" id="nudge" viewBox="0 0 1000 306" role="img" aria-label="A source image feeds three passes of the same model: a global pass that sees the source only, a pass for region 1 that sees the source and reference 1, and a pass for region 2 that sees the source and reference 2. Their velocities are composed: the global velocity plus, inside each region's mask, that region's correction. The composed velocity gives the edited image.">
+        <defs>
+          <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 Z"/></marker>
+        </defs>
+        <rect class="node strong" x="20" y="112" width="160" height="80" rx="10"/>
+        <text class="t" x="100" y="146" text-anchor="middle">Source image</text>
+        <text class="s" x="100" y="166" text-anchor="middle">plus one box per region</text>
+
+        <path class="edge" d="M180 134 H214 V56 H256" marker-end="url(#n)"/>
+        <line class="edge" x1="180" y1="152" x2="256" y2="152" marker-end="url(#n)"/>
+        <path class="edge" d="M180 170 H214 V248 H256" marker-end="url(#n)"/>
+
+        <rect class="node" x="258" y="20" width="250" height="72" rx="10"/>
+        <text class="t" x="383" y="50" text-anchor="middle">Global pass</text>
+        <text class="s" x="383" y="70" text-anchor="middle">sees the source only</text>
+
+        <rect class="node hn" x="258" y="116" width="250" height="72" rx="10"/>
+        <text class="t" x="383" y="146" text-anchor="middle">Pass for region 1</text>
+        <text class="s" x="383" y="166" text-anchor="middle">sees the source and reference 1</text>
+
+        <rect class="node ln" x="258" y="212" width="250" height="72" rx="10"/>
+        <text class="t" x="383" y="242" text-anchor="middle">Pass for region 2</text>
+        <text class="s" x="383" y="262" text-anchor="middle">sees the source and reference 2</text>
+
+        <path class="edge" d="M508 56 H552 V134 H592" marker-end="url(#n)"/>
+        <line class="edge" x1="508" y1="152" x2="592" y2="152" marker-end="url(#n)"/>
+        <path class="edge" d="M508 248 H552 V170 H592" marker-end="url(#n)"/>
+
+        <rect class="node strong" x="594" y="100" width="230" height="104" rx="10"/>
+        <text class="t" x="709" y="132" text-anchor="middle">Compose the velocities</text>
+        <text class="s" x="709" y="153" text-anchor="middle">global velocity, plus each region's</text>
+        <text class="s" x="709" y="170" text-anchor="middle">correction inside its mask</text>
+        <text class="s" x="709" y="187" text-anchor="middle">no attention is masked</text>
+
+        <line class="edge" x1="824" y1="152" x2="862" y2="152" marker-end="url(#n)"/>
+        <rect class="node" x="864" y="116" width="116" height="72" rx="10"/>
+        <text class="t" x="922" y="146" text-anchor="middle">Edited image</text>
+        <text class="s" x="922" y="166" text-anchor="middle">after the last step</text>
+      </svg>
+    </div>
+    <figcaption>One denoising step with two regions. Every pass is an ordinary single-reference call to the same model, and the three passes are repeated at each step.</figcaption>
+  </figure>
+  <div class="measure">
+    <h3>Why velocity space</h3>
+    <p>For a flow-matching model, the difference between two velocities is a scaled classifier gradient. Adding masked differences to the global velocity is therefore a product of experts that the masks keep local. It is the same mathematics as classifier-free guidance and Composable Diffusion, applied per region.</p>
+    <p>The cost is more passes per step: one for the image and one for each region, and twice that when every pass keeps its own guidance.</p>
+    <h3>How I would test it</h3>
+    <p>The claim is narrow, so the control is too. The comparison is against a single pass that receives every reference at once and handles the background the same way. The two then differ only in how the references enter. I would run it on FLUX.2 [klein] with the DreamBench subjects, following the evaluation of <a href="https://arxiv.org/abs/2503.12590">Personalize Anything</a>, and read it where leakage should be worst: pairs of subjects from the same class, and three subjects in one image.</p>
+    <h3>Open problems</h3>
+    <ul class="plain">
+      <li>The current design pins everything outside the regions to the source image. A shadow or a reflection that the new subject should cast outside its box cannot form.</li>
+      <li>A box says where the model may draw, not how large the subject is. The subject can come out too small for its box or be cut at its edge.</li>
+      <li>The step I want to try next addresses the first problem and gives the idea its name. In place of overwriting the area outside the regions, keep the source image's own flow and add the corrections to it, as <a href="https://arxiv.org/abs/2412.08629">FlowEdit</a> does for whole images. Where nothing should change the corrections cancel, and where the new subject implies a change they do not.</li>
+    </ul>
+    <h3>Where it stands</h3>
+    <p>Proposed. The sampler and the benchmark are written and have been checked end to end on two cases. The experiment itself has not been run, so there are no numbers and no claim that the method works.</p>
+  </div>
+</section>
+
+<section class="idea" id="sar-to-3d">
+  <h2>SAR to 3D <span class="tag">Proposed</span></h2>
+  <div class="measure">
+    <h3>Motivation</h3>
+    <p>An optical satellite needs daylight and a clear sky. Synthetic aperture radar (SAR) does not. A SAR satellite sends its own signal and records the echo, so it images the ground at night and through cloud. When a place has to be seen now, after a flood or under a week of overcast, the SAR image may be the only recent image there is.</p>
+    <p>A SAR image is hard to read, and it is flat. I want a 3D scene from a single SAR image: the buildings and the ground, in a form that can be looked at from street level.</p>
+    <p><a href="https://arxiv.org/abs/2605.14984">Sat3DGen</a> (Qian et al., ICLR 2026) does this for optical images. From one satellite image it produces a 3D scene that can be rendered from the street, in a single forward pass. What interests me is how it is trained.</p>
+    <h3>Why its training pipeline</h3>
+    <p>Sat3DGen is trained without 3D ground truth. Each training example pairs a satellite image with street-level panoramas taken at the same location. The model predicts a 3D scene from the satellite image, the scene is rendered from the street, and the render is compared with the real panorama. The geometry is shaped by priors in place of measured heights: a rule that matter should not become denser with height, and relative depth estimated by a pretrained depth model.</p>
+    <p>None of that supervision comes from the satellite image itself. It comes from the ground photos. So the idea is to keep the pipeline and change the input: put a SAR image of the same place where the optical image was, and keep the street-level photos as the teacher.</p>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow words">
+      <caption>What would stay and what would have to change if the overhead image became a SAR image. The left two columns are my reading of the Sat3DGen paper.</caption>
+      <thead><tr><th>Part of the pipeline</th><th>In Sat3DGen</th><th>With SAR</th></tr></thead>
+      <tbody>
+        <tr><td>Input</td><td>One optical satellite image</td><td>One SAR image of the same place</td></tr>
+        <tr><td>Supervision</td><td>Street-level panoramas at the same location</td><td class="key">The same</td></tr>
+        <tr><td>3D ground truth</td><td>Not used in training</td><td class="key">Still not needed</td></tr>
+        <tr><td>Image encoder</td><td>A frozen encoder pretrained on photographs</td><td>Has to be adapted or replaced</td></tr>
+        <tr><td>Depth prior</td><td>Relative depth from a model trained on photographs</td><td>Unlikely to hold on radar images</td></tr>
+        <tr><td>Viewing geometry</td><td>The image is treated as a view from straight above</td><td>SAR looks from the side and places things by distance</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="measure">
+    <h3 style="margin-top:28px">What makes SAR different</h3>
+    <p>A SAR image is not a photograph taken from above. The sensor looks to the side and places each echo by how long it took to return. A tall building therefore leans toward the sensor in the image and leaves a dark radar shadow behind it, and the image carries a grainy noise called speckle.</p>
+    <p>This is the main difficulty, and it may also be the main reason to try. The lean and the shadow depend on height, so a single SAR image carries a height cue that a photo from straight above does not.</p>
+    <h3>What I need to learn first</h3>
+    <ul class="plain">
+      <li>How a SAR image is formed, and how its geometry relates a pixel to a point on the ground.</li>
+      <li>How Sat3DGen represents a scene and renders it, well enough to change what goes into it.</li>
+      <li>Where to find SAR images that are sharp enough to show single buildings and that cover places with street-level photos.</li>
+    </ul>
+    <h3>Where it stands</h3>
+    <p>Proposed. This one is an idea only: nothing is built and nothing has been run. Whether the street-level photos are enough to teach a model to read a radar image is the open question.</p>
+  </div>
+</section>
+</main>
+<nav class="pager" aria-label="More projects"><a href="verse-tracker.html"><small>Previous</small><b>Bible verse tracker</b></a><a href="index.html"><small>Back to</small><b>All projects</b></a></nav>
+<footer>Seunghyeon Kim, Seoul.</footer>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

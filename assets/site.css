@@ -358,3 +358,29 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .photo-btn:hover { background: rgb(12 20 32 / .8); }
 .photo-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (max-width: 600px) { .photo-btn { left: 12px; } }
+
+/* ───────────── proposed ideas page ─────────────
+   .callout is the page's "these are proposals" note; .tag is the pill beside each idea's heading. */
+.callout { margin: 0 0 6px; padding: 18px 22px; background: var(--chip); border-left: 5px solid var(--brand); border-radius: 0 10px 10px 0; max-width: 74ch; }
+.callout h3 { margin-top: 0; }
+.callout p:last-child { margin-bottom: 0; }
+.tag { display: inline-block; margin-left: 8px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; vertical-align: middle;
+  color: var(--muted); font: 400 16px/1.4 var(--sans); font-variant-caps: normal; letter-spacing: 0; white-space: nowrap; }
+.ideas-toc { margin-top: 26px; max-width: calc(20rem + 24px + 66ch); border-top: 1px solid var(--hair); }
+.ideas-toc a:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.idea { padding-top: 60px; scroll-margin-top: 12px; }
+.idea > h2 { margin-bottom: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.formula { margin: 4px 0 16px; padding: 10px 16px; background: var(--chip); border-radius: 8px; font: 400 19px/1.5 var(--code); overflow-x: auto; white-space: nowrap; }
+.formula sub { font-size: .72em; }
+table.words th, table.words td { text-align: left; vertical-align: top; }
+table.words { max-width: 900px; }
+svg#nudge { min-width: 900px; }
+.pv-ideas { margin: 0; }
+.pv-ideas dt { font-weight: 700; }
+.pv-ideas dd { margin: 0 0 10px; color: var(--muted); font-size: 16.5px; line-height: 1.4; }
+.pv-ideas dd:last-child { margin-bottom: 0; }
+
+/* ───────────── Bible verse tracker page ───────────── */
+svg#tracker-flow { min-width: 980px; }
+.shots.tracker { grid-template-columns: 1066fr 1735fr; }
+@media (max-width: 760px) { .shots.tracker { grid-template-columns: 1fr; } }
