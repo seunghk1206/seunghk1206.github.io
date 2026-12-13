@@ -25,7 +25,7 @@
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Site">
   <a class="home" href="index.html" aria-current="page">Seunghyeon Kim</a>
-  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="verse-tracker.html">Bible verse tracker<span>2026</span></a></li><li><a href="proposed.html">Proposed ideas<span>proposed</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <ul><li class="nav-group"><details open><summary class="nav-h">Projects</summary><ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="verse-tracker.html">Bible verse tracker<span>2026</span></a></li></ul></details></li><li><a href="index.html#other">Other work<span>2026</span></a></li><li><a href="proposed.html">Proposed ideas<span>proposed</span></a></li><li><a href="index.html#timeline">Timeline<span>2004 to 2027</span></a></li></ul>
   <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
 </nav>
 <div class="page">
@@ -127,21 +127,6 @@
       <a class="pv-open" href="verse-tracker.html">Open the Bible verse tracker</a>
     </div>
   </li>
-  <li class="proj" data-key="proposed">
-    <a class="row" href="proposed.html"><span class="name">Proposed ideas</span><span class="when">2026, proposed</span><span class="what">Three ideas and the motivation behind each. Proposed, not finished work.</span></a>
-    <div class="preview">
-      <div class="demo">
-        <p class="cap">Three ideas I have proposed. None is finished, and none has a result I would claim.</p>
-        <dl class="pv-ideas">
-          <dt>Multi-agent reconstruction across sensors</dt><dd>One shared 3D map from agents that do not carry the same camera, such as RGB and thermal.</dd>
-          <dt>Flow nudging</dt><dd>Regional image editing with one reference image per region, without training.</dd>
-          <dt>SAR to 3D</dt><dd>A 3D scene from one radar satellite image, trained the way Sat3DGen is trained.</dd>
-        </dl>
-      </div>
-      <ul class="pv-contents"><li>The problem each idea starts from</li><li>Why I think the approach is worth trying</li><li>What exists so far, and what has not been run</li><li>Why they stay proposals for now</li></ul>
-      <a class="pv-open" href="proposed.html">Open proposed ideas</a>
-    </div>
-  </li>
 </ul>
 <section id="other">
   <div class="sec-head"><h2>Other work:</h2><span class="when">2026</span></div>
@@ -153,6 +138,166 @@
     <dt>Physics-to-render bridge</dt>
     <dd>A proof of concept that connects MuJoCo to Blender and renders rigged assets to video, and a vehicle simulation in Blender with Ackermann steering geometry, body roll and bone-level rigid-body constraints.</dd>
   </dl>
+</section>
+<section id="proposed">
+  <div class="sec-head"><h2>Proposed ideas:</h2><span class="when">proposed</span></div>
+  <p class="measure">Three ideas I have proposed. None is finished, and none has a result I would claim. <a href="proposed.html">Read the motivation behind each</a>.</p>
+  <dl class="other">
+    <dt><a href="proposed.html#magist3r">Multi-agent reconstruction across sensors</a></dt>
+    <dd>One shared 3D map from agents that do not carry the same camera, such as RGB and thermal.</dd>
+    <dt><a href="proposed.html#flow-nudging">Flow nudging</a></dt>
+    <dd>Regional image editing with one reference image per region, without training.</dd>
+    <dt><a href="proposed.html#sar-to-3d">SAR to 3D</a></dt>
+    <dd>A 3D scene from one radar satellite image, trained the way Sat3DGen is trained.</dd>
+  </dl>
+</section>
+<section id="timeline">
+  <div class="sec-head"><h2>Timeline:</h2><span class="when">2004 to 2027</span></div>
+  <p class="fine">Where I have lived, newest first, with my work, projects and education placed in the period they belong to. Untick a box to hide that kind of entry. Click a workplace to open it.</p>
+  <div class="tl-wrap">
+    <span class="tl-show">Show:</span>
+    <input class="tl-cb" type="checkbox" id="tl-work" checked><label class="tl-chip k-work" for="tl-work">Work experience</label>
+    <input class="tl-cb" type="checkbox" id="tl-proj" checked><label class="tl-chip k-proj" for="tl-proj">Projects</label>
+    <input class="tl-cb" type="checkbox" id="tl-edu" checked><label class="tl-chip k-edu" for="tl-edu">Education</label>
+    <ol class="tl">
+    <li class="tl-seg expected" style="--yrs:1">
+      <div class="tl-place"><span class="tl-years">2027 onwards</span><span class="tl-country">USA</span><span class="tl-note">expected</span></div>
+      <div class="tl-items">
+        <div class="tl-item tl-head k-edu"><span class="tl-kind">Education</span><span class="name">University of Illinois Urbana-Champaign</span><span class="when">planned</span><span class="what">Master of Computer Science (MCS) program. Planned, not started.</span></div>
+      </div>
+    </li>
+    <li class="tl-seg now" style="--yrs:2">
+      <div class="tl-place"><span class="tl-years">2025 to 2027</span><span class="tl-country">Korea</span><span class="tl-note">now</span></div>
+      <div class="tl-items">
+        <details class="tl-item k-work">
+          <summary class="tl-head"><span class="tl-kind">Work</span><span class="name">GenGenAI Inc.</span><span class="when">2025.10 to present</span><span class="what">Vision AI Researcher, Synthetic Data Research and Development</span></summary>
+          <div class="job-body">
+            <p class="measure">A Korean company that specializes in synthetic data for training perception models, across modalities that include RGB, LiDAR, MWIR and LWIR. It works on the data side of model performance: task-conditioned generative pipelines and high-fidelity 3D-rendered datasets for industrial and defense clients.</p>
+            <h3>Main responsibility</h3>
+            <ul class="plain measure">
+              <li>Serve as Main Developer or Asset Lead on multiple industrial synthetic data generation projects.</li>
+              <li>Design and maintain rendering pipelines and inference scripts for generative models (SDXL, FLUX, LoRA, ControlNet).</li>
+              <li>Build segmentation-conditioned generation pipelines using SAM3 and depth-conditioned FLUX.</li>
+              <li>Manage 3D asset libraries and author Python tooling for rendering-readiness validation.</li>
+              <li>Develop internal annotation tooling and dataset workflow infrastructure.</li>
+              <li>Conduct labeling and filtering for detector training datasets and align quality standards with project team leaders.</li>
+            </ul>
+            <h3>Accomplishments</h3>
+            <dl class="other">
+              <dt>Damage analysis data project<span class="role">Main Developer</span></dt>
+              <dd>Curated 32 assets on the company Hugging Face repository, and took full responsibility for EO/IR data curation for training a Qwen-2.0 model with LoRA fine-tuning.</dd>
+              <dt>Flare EO-14 bit MWIR paired data project<span class="role">Main Developer</span></dt>
+              <dd>Took ownership of the company's first large-scale defense-sector synthetic data project. Designed and implemented the rendering and inference pipeline under the guidance of senior engineers and the CTO. Built production-scale familiarity with data normalization and debugging workflows.</dd>
+              <dt>Object detection and combat scenario EO-8 bit IR unpaired data project<span class="role">Asset Lead</span></dt>
+              <dd>Managed acquisition, validation and organization of the 3D Blender assets used in synthetic data rendering. Coordinated with the rendering team to ensure assets met pipeline requirements.</dd>
+              <dt>3D asset management at scale</dt>
+              <dd>Curated 741 assets (5.14 GB) on the company Hugging Face repository over approximately three months, revised 25 additional assets (3.36 GB), and identified and corrected issues across 940 previously uploaded assets. Authored Python validation scripts that automate rendering-readiness checks before upload.</dd>
+              <dt>Segmentation-conditioned generation pipeline</dt>
+              <dd>Built the end-to-end inference flow for a LoRA-finetuned FLUX model with embedded depth conditioning and SAM3-based segmentation as the conditioning input. Used as the core generation pipeline for the aircraft and flare data project.</dd>
+              <dt>Internal segmentation editing tool</dt>
+              <dd>Designed and shipped a Flask-based local web annotation tool, used internally for segmentation mask editing across multiple data projects. It includes a main annotator app, a password-protected admin app for dataset configuration, task chunking for parallel annotation, autosave and configurable output management.</dd>
+              <dt>Labeling and filtering operations</dt>
+              <dd>Processed approximately 10,500 images across multiple projects in a three-week period. Calibrated filtering strictness against detector-training requirements and coordinated standards through internal labeling channels.</dd>
+            </dl>
+          </div>
+        </details>
+        <details class="tl-item k-work">
+          <summary class="tl-head"><span class="tl-kind">Work</span><span class="name">GenGenAI Inc.</span><span class="when">2025.07 to 2025.09</span><span class="what">Research Intern, Synthetic Data Research and Development</span></summary>
+          <div class="job-body">
+            <p class="measure">The entry phase before joining as a full Researcher. Onboarded onto the company's generative data stack and supported senior researchers across projects.</p>
+            <h3>Main responsibility</h3>
+            <ul class="plain measure">
+              <li>Learned generative models (ControlNet, LoRA, FLUX, SDXL) and the WebUI inference workflow.</li>
+              <li>Learned Blender rendering, the bpy module, and ComfyUI for generative workflows.</li>
+              <li>Supported senior researchers as Main Developer or sub-developer on projects.</li>
+              <li>Acquired and prepared the 3D models required for project pipelines.</li>
+            </ul>
+            <h3>Accomplishments</h3>
+            <dl class="other">
+              <dt>Road obstacle data generation<span class="role">Main Developer</span></dt>
+              <dd>First production project at GenGenAI, under a senior Technical Lead. Developed a generative data pipeline using SDXL, FLUX and fine-tuned LoRA weights. Fine-tuned SDXL LoRA models for domain-adapted generation, rendered obstacle scenes in Blender, and prepared datasets in CVAT. Gained hands-on experience with SDXL and FLUX, learned WebUI inference, and developed a practical understanding of the trade-offs between generative model families for synthetic data tasks.</dd>
+              <dt>Outcome</dt>
+              <dd>Hired as a full Researcher upon completion of the internship.</dd>
+            </dl>
+          </div>
+        </details>
+        <a class="tl-item tl-head k-proj" href="pipeline.html"><span class="tl-kind">Project</span><span class="name">Synthetic data pipeline</span><span class="when">2025 to 2026</span><span class="what">From 3D models to a delivered, labeled dataset, and which stages I owned</span></a>
+        <a class="tl-item tl-head k-proj" href="asset-sync.html"><span class="tl-kind">Project</span><span class="name">Asset sync server</span><span class="when">2026</span><span class="what">Keeps a shared 3D asset repository checked, built and current</span></a>
+        <a class="tl-item tl-head k-proj" href="depth.html"><span class="tl-kind">Project</span><span class="name">Depth conditioning at low camera angles</span><span class="when">2026</span><span class="what">Why normalizing over the object mask keeps a vehicle's shape</span></a>
+        <a class="tl-item tl-head k-proj" href="labeling.html"><span class="tl-kind">Project</span><span class="name">Labeling UI</span><span class="when">2026</span><span class="what">A canvas editor, a live schema admin and a yield page on one stats script</span></a>
+        <a class="tl-item tl-head k-proj" href="sparse-view.html"><span class="tl-kind">Project</span><span class="name">Sparse-view generation pipeline</span><span class="when">2026, stopped</span><span class="what">Two diffusion experts, one to generate and one to repair. Stopped.</span></a>
+        <a class="tl-item tl-head k-proj" href="verse-tracker.html"><span class="tl-kind">Project</span><span class="name">Bible verse tracker</span><span class="when">2026</span><span class="what">Listens to a sermon and tracks the verses that are referenced or quoted</span></a>
+      </div>
+    </li>
+    <li class="tl-seg" style="--yrs:1">
+      <div class="tl-place"><span class="tl-years">2025</span><span class="tl-country">USA</span></div>
+      <div class="tl-items">
+        <div class="tl-item tl-head k-edu"><span class="tl-kind">Education</span><span class="name">Grinnell College</span><span class="when">2025</span><span class="what">Back on campus. BA in computer science, received in 2025.</span></div>
+      </div>
+    </li>
+    <li class="tl-seg" style="--yrs:1">
+      <div class="tl-place"><span class="tl-years">2024 to 2025</span><span class="tl-country">Hungary</span></div>
+      <div class="tl-items">
+        <div class="tl-item tl-head k-edu"><span class="tl-kind">Education</span><span class="name">AIT Budapest</span><span class="when">2024 to 2025</span><span class="what">Off-campus study during my Grinnell College degree.</span></div>
+        <details class="tl-item k-work">
+          <summary class="tl-head"><span class="tl-kind">Work</span><span class="name">Takenaka GmbH (Hungary Branch)</span><span class="when">2024.08 to 2024.11</span><span class="what">Architect Trainee Intern, Design</span></summary>
+          <div class="job-body">
+            <p class="measure">The Hungary branch of Takenaka Europe, a Japanese architectural and construction firm. It provides planning and design services for industrial and commercial buildings across Central Europe.</p>
+            <h3>Main responsibility</h3>
+            <ul class="plain measure">
+              <li>Assisted senior architects and design managers across project phases, from planning to construction.</li>
+              <li>Drafted floor plans, elevations and design documentation in CAD software.</li>
+              <li>Collaborated with internal departments to resolve design discrepancies and align on technical details.</li>
+            </ul>
+            <h3>Accomplishments</h3>
+            <dl class="other">
+              <dt>Material texture replacement tool</dt>
+              <dd>Developed a laptop application that helps architects substitute AutoCAD textures with higher-quality Twinmotion textures.</dd>
+            </dl>
+          </div>
+        </details>
+      </div>
+    </li>
+    <li class="tl-seg" style="--yrs:2">
+      <div class="tl-place"><span class="tl-years">2022 to 2024</span><span class="tl-country">USA</span></div>
+      <div class="tl-items">
+        <div class="tl-item tl-head k-edu"><span class="tl-kind">Education</span><span class="name">Grinnell College</span><span class="when">2022 to 2024</span><span class="what">On campus, studying for the BA in computer science.</span></div>
+      </div>
+    </li>
+    <li class="tl-seg" style="--yrs:1">
+      <div class="tl-place"><span class="tl-years">2021 to 2022</span><span class="tl-country">Singapore</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:4">
+      <div class="tl-place"><span class="tl-years">2017 to 2021</span><span class="tl-country">India</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:1">
+      <div class="tl-place"><span class="tl-years">2017</span><span class="tl-country">Korea</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:2">
+      <div class="tl-place"><span class="tl-years">2015 to 2016</span><span class="tl-country">Mexico</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:3">
+      <div class="tl-place"><span class="tl-years">2012 to 2014</span><span class="tl-country">Korea</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:2">
+      <div class="tl-place"><span class="tl-years">2010 to 2011</span><span class="tl-country">Brazil</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:3">
+      <div class="tl-place"><span class="tl-years">2007 to 2009</span><span class="tl-country">USA</span></div>
+      <div class="tl-items"></div>
+    </li>
+    <li class="tl-seg" style="--yrs:3">
+      <div class="tl-place"><span class="tl-years">2004 to 2006</span><span class="tl-country">Slovakia</span></div>
+      <div class="tl-items"></div>
+    </li>
+    </ol>
+  </div>
 </section>
 </main>
 <footer>Seunghyeon Kim, Seoul.</footer>

@@ -384,3 +384,84 @@ svg#nudge { min-width: 900px; }
 svg#tracker-flow { min-width: 980px; }
 .shots.tracker { grid-template-columns: 1066fr 1735fr; }
 @media (max-width: 760px) { .shots.tracker { grid-template-columns: 1fr; } }
+
+/* ───────────── timeline (home page) ─────────────
+   Where I lived in each period, newest first, with work, projects and education placed in their period.
+   The three checkboxes filter by kind with CSS alone, so it works without script.
+   The kind colours are checked for colour-blind separation in both themes, and every entry also names its kind in text. */
+:root { --k-work: #257de0; --k-proj: #f47230; --k-edu: #00b894; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-work: #338ced; --k-proj: #e76624; --k-edu: #00a888; } }
+:root[data-theme="dark"] { --k-work: #338ced; --k-proj: #e76624; --k-edu: #00a888; }
+.k-work { --k: var(--k-work); } .k-proj { --k: var(--k-proj); } .k-edu { --k: var(--k-edu); }
+
+.tl-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.tl-show { color: var(--muted); margin-right: 2px; }
+.tl-cb { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tl-chip { display: inline-flex; align-items: center; gap: 9px; padding: 6px 16px 6px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--muted); cursor: pointer; user-select: none; }
+.tl-chip::before { content: ""; width: 13px; height: 13px; border: 2px solid var(--k); border-radius: 3px; }
+.tl-cb:checked + .tl-chip { background: var(--chip); border-color: var(--line-strong); color: var(--fg); }
+.tl-cb:checked + .tl-chip::before { background: var(--k); }
+.tl-cb:focus-visible + .tl-chip { outline: 2px solid var(--brand); outline-offset: 2px; }
+#tl-work:not(:checked) ~ .tl .tl-item.k-work, #tl-proj:not(:checked) ~ .tl .tl-item.k-proj, #tl-edu:not(:checked) ~ .tl .tl-item.k-edu { display: none; }
+
+.tl { flex: 1 0 100%; list-style: none; margin: 16px 0 0; padding: 0; }
+.tl-seg { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); }
+.tl-place { padding: 0 22px 18px 0; text-align: right; }
+.tl-years { display: block; color: var(--muted); font-size: 16.5px; font-variant-numeric: tabular-nums; }
+.tl-country { display: block; font-weight: 700; font-size: 23px; line-height: 1.2; }
+.tl-note { display: inline-block; margin-top: 5px; padding: 1px 9px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 15px; }
+.tl-items { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: calc(var(--yrs, 1) * 24px + 34px);
+  padding: 0 0 24px 26px; border-left: 2px solid var(--line); }
+.tl-items::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%;
+  background: var(--brand); box-shadow: 0 0 0 3px var(--panel); }
+.tl-seg.expected .tl-items { border-left-style: dashed; }
+.tl-seg.expected .tl-items::before { background: var(--panel); border: 2px solid var(--brand); }
+.tl-seg:last-child .tl-items { min-height: 0; padding-bottom: 26px; }
+
+.tl-item { display: block; border: 1px solid var(--hair); border-left: 4px solid var(--k); background: var(--panel); color: inherit; text-decoration: none; }
+.tl-head { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline; padding: 10px 14px 10px 12px; }
+summary.tl-head { cursor: pointer; list-style: none; }
+summary.tl-head::-webkit-details-marker { display: none; }
+.tl-kind { color: var(--muted); font-size: 15.5px; }
+.tl-item .name { font-weight: 700; font-size: 20px; line-height: 1.25; }
+.tl-item .what { grid-column: 2 / -1; color: var(--muted); }
+a.tl-item:hover, summary.tl-head:hover, details.tl-item[open] > summary { background: var(--chip); }
+a.tl-item:hover .name { text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 4px; }
+a.tl-item:focus-visible, summary.tl-head:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+details.tl-item .name::after { content: "+"; margin-left: .5em; color: var(--brand); }
+details.tl-item[open] .name::after { content: "\2212"; }
+.job-body { padding: 16px 16px 24px; border-top: 1px solid var(--hair); }
+.job-body h3 { margin: 22px 0 10px; }
+.job-body dl.other dt .role { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; font-size: 16.5px; }
+@media (max-width: 760px) {
+  .tl-seg { display: block; position: relative; padding: 0 0 6px 22px; border-left: 2px solid var(--line); }
+  .tl-seg.expected { border-left-style: dashed; }
+  .tl-seg::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%;
+    background: var(--brand); box-shadow: 0 0 0 3px var(--panel); }
+  .tl-seg.expected::before { background: var(--panel); border: 2px solid var(--brand); }
+  .tl-place { padding: 0 0 10px; text-align: left; }
+  .tl-note { margin: 0 0 0 8px; vertical-align: 3px; }
+  .tl-country { display: inline-block; }
+  .tl-items { min-height: calc(var(--yrs, 1) * 10px); padding: 0 0 20px; border-left: 0; }
+  .tl-items::before { display: none; }
+  .tl-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .tl-kind { grid-column: 1 / -1; }
+  .tl-item .what { grid-column: 1 / -1; }
+  .job-body { padding: 14px 12px 20px; }
+}
+
+/* ───────────── menu groups ─────────────
+   Projects is a heading that folds, with the project pages under it. Other work, Proposed ideas and Timeline are sections of their own. */
+.drawer .nav-group ul { flex: none; }
+.drawer .nav-group ul a { padding: 9px 0 9px 28px; font-weight: 400; font-size: 18px; }
+.drawer .nav-group summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 6px 11px 12px; margin-left: -16px;
+  border-left: 4px solid transparent; border-bottom: 1px solid var(--hair); font-weight: 700; font-size: 19px; line-height: 1.25;
+  cursor: pointer; list-style: none; user-select: none; }
+.drawer .nav-group summary::-webkit-details-marker { display: none; }
+.drawer .nav-group summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(2px) rotate(-135deg); }
+.drawer .nav-group details:not([open]) summary::after { transform: translateY(-3px) rotate(45deg); }
+.drawer .nav-group details[open] summary { border-bottom-color: var(--line); }
+.drawer .nav-group summary:hover { border-left-color: var(--brand); }
+.drawer .nav-group summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
