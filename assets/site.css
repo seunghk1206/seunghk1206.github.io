@@ -374,7 +374,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .formula sub { font-size: .72em; }
 table.words th, table.words td { text-align: left; vertical-align: top; }
 table.words { max-width: 900px; }
-svg#nudge { min-width: 900px; }
+svg#nudge, svg#fresh-model, svg#basket-cushion { min-width: 900px; } svg#basket-flow { min-width: 980px; }
+svg#basket-stats { min-width: 560px; max-width: 760px; } figure + .measure > p:first-child { margin-top: 22px; } .dgm .bar { fill: var(--accent); }
 .pv-ideas { margin: 0; }
 .pv-ideas dt { font-weight: 700; }
 .pv-ideas dd { margin: 0 0 10px; color: var(--muted); font-size: 16.5px; line-height: 1.4; }
