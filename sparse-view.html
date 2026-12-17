@@ -15,6 +15,15 @@
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <!-- Background photo for this page. Replace the file to change it. -->
 <style>body::before { background-image: url("assets/bg-sparse-view.jpg"); background-position: 62% top; }</style>
+<style>
+.strips { display: grid; grid-template-columns: max-content minmax(620px, 1fr); gap: 6px 14px; align-items: center; }
+.strips > span { font-size: 15.5px; line-height: 1.25; }
+.strips > span small { display: block; color: var(--muted); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.strips .cols, .panels4 { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; color: var(--muted); font-size: 14.5px; }
+.strips .cols { grid-column: 2; }
+.panels4 { margin-top: 6px; min-width: 620px; }
+.frame img.min { min-width: 620px; }
+</style>
 <noscript><style>.page { margin-top: clamp(150px, 27vh, 280px); }</style></noscript>
 </head>
 <body>
@@ -33,7 +42,8 @@
 <main><section class="project" id="sparse-view">
   <div class="sec-head"><h1 class="ptitle">Sparse-view generation pipeline</h1><span class="when">2026, stopped</span></div>
   <div class="measure">
-    <p>With only a few input photos, a 3D Gaussian Splatting reconstruction leaves large regions unobserved, and renders from new viewpoints come out with holes and smears. Methods that repair those renders can only fix what the first reconstruction already contains. I wanted the missing regions generated, and generated consistently with the views that do exist.</p>
+    <p>With only a few input photos, 3D reconstruction is ill-posed: the photos do not determine the scene. An optimized 3D Gaussian Splatting fit is a poor renderer in that setting. Given three views, its renders from new viewpoints come out with holes, floaters and smears, so feeding it sparse views is close to meaningless. Methods that repair those renders inherit the problem. They can only fix what the first reconstruction already contains, so their result depends on the renderer that initialized them.</p>
+    <p>That dependency was the motivation. I wanted a model that is robust to the initial renderer: one that trusts the render only where it is reliable and generates everything else, consistently with the views that do exist.</p>
     <p>The project, DenoisingGS, was built on Wan2.2, a video diffusion model that splits denoising between two networks: one for the high-noise steps, where the layout is decided, and one for the low-noise steps, where detail is resolved. I gave each a job. The high-noise expert fills the unobserved regions of the render. The low-noise expert repairs what the first one hands over. Each keeps its frozen base weights and gets one LoRA.</p>
   </div>
   <figure>
@@ -114,27 +124,144 @@
       <li>Trained the high-noise expert to follow a render of the observed region while generating the rest. The blending idea is adapted from VidSplat, which uses it without training.</li>
       <li>Built the sampler: the mask in latent space, the paste before each high-noise step, and the handoff.</li>
       <li>Trained the low-noise expert on real handoffs from the high-noise expert instead of on noised ground truth, and tried a depth loss that decodes partially denoised latents, reconstructs them into Gaussians and compares the rendered depth. That loss runs in training only.</li>
-      <li>Ran the ablations and the comparison against GSFixer.</li>
+      <li>Ran the comparison against GSFixer and the ablations on the mask, the reference window and the depth loss.</li>
     </ul>
 
     <h3>Where it stood</h3>
-    <p>The trained high-noise expert generated unobserved regions that lined up with the observed ones, and did so better than training-free blending. On feed-forward renders, where training and test inputs matched, an October pilot was 1.3 dB ahead of GSFixer given the same input.</p>
-    <p>On the benchmark's own input, an optimized 3-view 3DGS render, it was behind, and the low-noise stage lowered the score instead of raising it.</p>
+    <p>The trained high-noise expert generated unobserved regions that lined up with the observed ones, and did so better than training-free blending.</p>
+
+    <h3>On DepthSplat renders</h3>
+    <p>The first full pipeline, in October, had a 3DGS refit between the two experts. The high-noise expert filled the DepthSplat render, a refit turned its estimate into a 3D scene, and the low-noise expert restarted from a render of that scene at σ 0.29 and ran 3 steps. On 20 held-out RealEstate10K clips it was ahead of GSFixer on 18 of the 20 in each of the three metrics, and it stayed ahead after the same final 3D fit was run on both outputs.</p>
   </div>
   <div class="tablewrap">
     <table class="narrow">
-      <caption>DL3DV-Res benchmark, 3 input views, 5 scenes, review of 7 November 2026. Five scenes is too few to rank methods firmly.</caption>
-      <thead><tr><th>Method</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr></thead>
+      <caption>October pilot, 20 held-out RealEstate10K clips, DepthSplat render as the input to every method, review of 15 October 2026. PSNR on the observed pixels; LPIPS on the unobserved pixels and on the whole frame. One seed.</caption>
+      <thead><tr><th>Method</th><th>PSNR ↑</th><th>LPIPS ↓<br>unobserved</th><th>LPIPS ↓<br>whole frame</th></tr></thead>
       <tbody>
-        <tr><td>3DGS render, the input</td><td>13.05</td><td>0.377</td><td>0.533</td></tr>
-        <tr><td>GSFixer</td><td>16.22</td><td>0.542</td><td>0.369</td></tr>
-        <tr><td>DenoisingGS after the high-noise expert</td><td>15.20</td><td>0.483</td><td>0.462</td></tr>
-        <tr><td>DenoisingGS, final output</td><td>14.05</td><td>0.453</td><td>0.444</td></tr>
+        <tr><td>DepthSplat render, the input</td><td>24.50</td><td>0.235</td><td>0.146</td></tr>
+        <tr><td>GSFixer</td><td>23.56</td><td>0.238</td><td>0.151</td></tr>
+        <tr><td>DenoisingGS after the high-noise expert and refit</td><td class="key">26.45</td><td>0.215</td><td>0.146</td></tr>
+        <tr><td>DenoisingGS, final video</td><td>25.65</td><td class="key">0.178</td><td class="key">0.129</td></tr>
+        <tr><td>GSFixer after the final 3D fit</td><td>24.42</td><td>0.237</td><td>0.143</td></tr>
+        <tr><td>DenoisingGS after the final 3D fit</td><td>26.09</td><td>0.197</td><td>0.131</td></tr>
       </tbody>
     </table>
   </div>
+  <figure>
+    <div class="frame">
+      <img class="min" src="assets/sv-pilot.jpg" width="1664" height="240" loading="lazy" alt="One frame of an entrance hall in four panels: the ground truth, the DepthSplat render with a third of it marked unobserved in magenta, GSFixer's output with a grey smear where the wall should be, and the DenoisingGS output with a plain wall and a doorway.">
+      <div class="panels4"><span>ground truth</span><span>input, magenta is unobserved</span><span>GSFixer</span><span>DenoisingGS</span></div>
+    </div>
+    <figcaption>One pilot clip at the frame where the unobserved region is largest, 34 % of the frame. GSFixer leaves most of the hole as it found it. DenoisingGS fills it with a wall that fits the room, though not the furniture that stands there in the real scene.</figcaption>
+  </figure>
   <div class="measure">
-    <p style="margin-top:16px">Two causes stood out. Both experts were trained on feed-forward renders and had never seen the floaters and smears of an optimized 3DGS render, and the low-noise expert ran its 12 steps with nothing anchoring it to the input.</p>
+    <p style="margin-top:16px">I do not read this as DenoisingGS being the better method. The input decided it. A DepthSplat render is much better overall than an optimized 3DGS fit of the same few views, which the DepthSplat paper itself shows, so every method here started from a good render. GSFixer is built to repair optimized 3DGS renders. Given a DepthSplat render it barely changed it and ended slightly below it, at 23.56 against 24.50 dB. The clips also came from my training distribution and from outside GSFixer's.</p>
+
+    <h3>How long the low-noise expert runs</h3>
+    <p>The same pilot showed that the low-noise expert helps only when its run is short. Restarted at σ 0.29 for 3 steps it improved LPIPS and kept PSNR. From σ 0.47 it paid 1.8 dB for a smaller LPIPS gain, and from σ 0.89 it destroyed the scene. The untrained Wan2.2 low-noise expert made every metric worse at every restart.</p>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow">
+      <caption>Low-noise restart sweep on the same 20 clips, 7 to 9 October 2026. Each row is the expert trained for that restart point, at its best checkpoint.</caption>
+      <thead><tr><th>Low-noise run</th><th>Steps</th><th>PSNR ↑</th><th>LPIPS ↓<br>unobserved</th><th>LPIPS ↓<br>whole frame</th></tr></thead>
+      <tbody>
+        <tr><td>None, the refit render</td><td>0</td><td>26.32</td><td>0.227</td><td>0.152</td></tr>
+        <tr><td>Restart at σ 0.29</td><td>3</td><td class="key">26.37</td><td class="key">0.161</td><td class="key">0.115</td></tr>
+        <tr><td>Restart at σ 0.47</td><td>6</td><td>24.52</td><td>0.181</td><td>0.130</td></tr>
+        <tr><td>Restart at σ 0.89</td><td>25</td><td>17.23</td><td>0.294</td><td>0.275</td></tr>
+        <tr><td>Untrained expert, restart at σ 0.29</td><td>3</td><td>24.77</td><td>0.266</td><td>0.195</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="measure">
+    <h3 style="margin-top:28px">Without the refit</h3>
+    <p>The design in the diagram drops the refit: the low-noise expert takes over the high-noise expert's noisy state directly. The first such expert, trained offline with the handoff at σ 0.9, collapsed and turned a 22.4 dB handoff into a 6.3 dB video. Training both experts together with the handoff moved to σ 0.7 fixed that. On 58 held-out clips the low-noise expert kept the scene on every clip and made it sharper. It improved LPIPS on 43 of the 58, and it lowered PSNR on the observed pixels on all 58.</p>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow">
+      <caption>Joint run, validation on 58 held-out clips of feed-forward renders, step 4,000 of a planned 8,334. Handoff is the high-noise expert's clean estimate, final is the low-noise expert's output. PSNR is measured on the observed pixels, LPIPS on the whole frame.</caption>
+      <thead><tr><th>Dataset</th><th>Clips</th><th>PSNR ↑<br>handoff</th><th>PSNR ↑<br>final</th><th>LPIPS ↓<br>handoff</th><th>LPIPS ↓<br>final</th><th>LPIPS<br>improved</th></tr></thead>
+      <tbody>
+        <tr><td>RealEstate10K</td><td>20</td><td>24.43</td><td>22.15</td><td>0.186</td><td>0.177</td><td>12 of 20</td></tr>
+        <tr><td>DL3DV-10K</td><td>20</td><td>18.51</td><td>16.11</td><td>0.524</td><td>0.406</td><td>18 of 20</td></tr>
+        <tr><td>ARKitScenes</td><td>18</td><td>21.06</td><td>18.03</td><td>0.333</td><td>0.319</td><td>13 of 18</td></tr>
+        <tr><td>All</td><td>58</td><td>21.34</td><td class="key">18.79</td><td>0.348</td><td class="key">0.300</td><td>43 of 58</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <div class="frame">
+      <img class="min" src="assets/sv-park.jpg" width="1280" height="185" loading="lazy" alt="One frame of a park clip in four panels: the ground truth, the input render with more than half of it grey, the high-noise expert's blurry estimate, and the low-noise expert's sharp output with trees and a hedge.">
+      <div class="panels4"><span>ground truth</span><span>input, grey is unobserved</span><span>handoff</span><span>final</span></div>
+    </div>
+    <figcaption>The clip with the largest gain, 46 % of it unobserved. The handoff is a soft average of the possible scenes. The low-noise expert turns it into one sharp park: LPIPS falls from 0.721 to 0.456, and PSNR on the observed pixels also falls, from 18.14 to 17.68 dB.</figcaption>
+  </figure>
+
+  <div class="measure">
+    <h3>On the benchmark</h3>
+    <p>On the benchmark's own input, an optimized 3-view 3DGS render, it was behind GSFixer, and the low-noise stage lowered PSNR instead of raising it.</p>
+    <p>The cause is the mask. A feed-forward DepthSplat render and an optimized 3DGS render need different mask formats. The reliability mask I trained with scores DepthSplat's geometry, and on a 3DGS render it says nothing about the floaters and smears in the pixels themselves. So how the void has to be masked on a 3DGS render was one more thing to be learned, and both experts had only ever seen the DepthSplat format. Robustness to the renderer was the aim of the project, and this is where it fell short.</p>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow">
+      <caption>DL3DV-Res benchmark, 3 input views, 5 scenes, 94 held-out frames per scene, review of 7 November 2026. Five scenes is too few to rank methods firmly.</caption>
+      <thead><tr><th>Method</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr></thead>
+      <tbody>
+        <tr><td>3DGS render, the input</td><td>13.05</td><td>0.377</td><td>0.533</td></tr>
+        <tr><td>GSFixer</td><td class="key">16.22</td><td class="key">0.542</td><td class="key">0.369</td></tr>
+        <tr><td>DenoisingGS with the original mask, handoff</td><td>16.09</td><td>0.504</td><td>0.490</td></tr>
+        <tr><td>DenoisingGS with the original mask, final</td><td>11.01</td><td>0.376</td><td>0.550</td></tr>
+        <tr><td>DenoisingGS with the segment mask, handoff</td><td>15.20</td><td>0.483</td><td>0.462</td></tr>
+        <tr><td>DenoisingGS with the segment mask, final</td><td>14.05</td><td>0.453</td><td>0.444</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <div class="frame">
+      <div class="strips">
+        <span>Ground truth</span><img src="assets/sv-classroom-gt.webp" width="1248" height="180" loading="lazy" alt="Four frames of a classroom with green tables, shelves and a wooden floor.">
+        <span>Input<small>3DGS render, 13.05 dB</small></span><img src="assets/sv-classroom-in.webp" width="1248" height="180" loading="lazy" alt="The 3DGS render of the same frames. The middle frames are smeared and have grey holes.">
+        <span>Handoff<small>original mask, 16.09 dB</small></span><img src="assets/sv-classroom-hn.webp" width="1248" height="180" loading="lazy" alt="The high-noise expert's estimate: the right layout, but blurry in the middle frames.">
+        <span>Final<small>original mask, 11.01 dB</small></span><img src="assets/sv-classroom-ln-mr.webp" width="1248" height="180" loading="lazy" alt="The final video with the original mask: sharp, but the middle frames show the room from a different position, with objects on the wall that the real room does not have.">
+        <span>Final<small>segment mask, 14.05 dB</small></span><img src="assets/sv-classroom-ln-seg.webp" width="1248" height="180" loading="lazy" alt="The final video with the segment mask: sharp and close to the ground truth in all four frames.">
+        <div class="cols"><span>frame 3</span><span>frame 12</span><span>frame 24</span><span>frame 45</span></div>
+      </div>
+    </div>
+    <figcaption>One benchmark clip of 49 frames, with reference photos at its two ends. The numbers are the means over all five scenes. With the original mask the handoff is blurry and correct, and the final video is sharp and wrong in the middle of the clip. The segment mask pins fewer bad pixels and the final video stays on the scene.</figcaption>
+  </figure>
+
+  <div class="measure">
+    <h3>What the ablations showed</h3>
+    <ul class="plain">
+      <li><b>The mask sets how much the low-noise expert loses.</b> The original reliability mask scores the feed-forward geometry, not the render's pixels, so 40 % of the pixels it trusts are bad ones. The high-noise expert copies them and the low-noise expert sharpens them into wrong detail. A mask that keeps only segments passing a colour-consistency check trusts fewer pixels and far fewer bad ones.</li>
+      <li><b>Keeping the render only near the reference frames does not help.</b> Those frames are rendered 4.1 dB better than the middle of the clip, but a window keeps 2 to 17 % of the pixels, nothing fixes the camera path between the references, and all twelve window runs end at 12.2 to 12.8 dB. Choosing pixels by quality beats choosing frames by position.</li>
+      <li><b>The depth loss made little difference.</b> A control trained without it was level or slightly worse, by 0.02 to 0.05 LPIPS on the full masks. The two runs also differ in training length, so this is not a clean comparison.</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="narrow">
+      <caption>The mask against the drop from handoff to final video, same model and benchmark. Kept is the share of non-reference pixels taken from the render; bad is the share of those that are wrong.</caption>
+      <thead><tr><th>Mask</th><th>Kept</th><th>Bad</th><th>PSNR ↑<br>handoff</th><th>PSNR ↑<br>final</th><th>Drop</th></tr></thead>
+      <tbody>
+        <tr><td>Original reliability mask</td><td>74 %</td><td>40 %</td><td>16.09</td><td>11.01</td><td>5.08</td></tr>
+        <tr><td>Segment mask, colour gap ≤ 0.16</td><td>42 %</td><td>23 %</td><td>15.18</td><td>13.24</td><td>1.94</td></tr>
+        <tr><td>Segment mask, colour gap ≤ 0.10</td><td>24 %</td><td>12 %</td><td>15.20</td><td class="key">14.05</td><td>1.15</td></tr>
+        <tr><td>Segment mask, colour gap ≤ 0.08</td><td>18 %</td><td>9 %</td><td>14.87</td><td>13.80</td><td>1.06</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="measure">
+    <h3 style="margin-top:28px">Reading the gap to GSFixer</h3>
+    <p>The best DenoisingGS run is behind GSFixer on every metric: 2.2 dB in PSNR and 0.075 in LPIPS. I do not read the PSNR gap as the size of the visual gap, for three reasons.</p>
+    <ul class="plain">
+      <li><b>The two methods do different jobs.</b> GSFixer repairs the render it is given, so most pixels stay where the render put them. DenoisingGS throws away three quarters of the render and generates those regions again. PSNR compares each pixel with the one real scene, so a plausible region that differs from it scores below a blurry average of it. The high-noise handoff is exactly such an average, and with the original mask it reaches 16.09 dB, level with GSFixer, while looking much worse (LPIPS 0.490 against 0.369).</li>
+      <li><b>The low-noise expert gives up PSNR to gain sharpness.</b> It commits to one sharp version of the scene. On the validation clips that improved LPIPS on 43 of 58 while lowering PSNR on all 58, and on the benchmark it moved LPIPS from 0.462 to 0.444 while PSNR went from 15.20 to 14.05 dB. More than half of the PSNR gap to GSFixer is opened by this stage. Some of that cost is built into sampling: in the pilot, an expert restarted at σ 0.47 from the noised ground truth itself returned 24.5 to 24.9 dB, below the 25.4 dB of the render it was conditioned on, because a sampler returns one sharp sample and not the average that PSNR rewards. The LPIPS gain was also largest where the input was worst (correlation −0.72 to −0.78) and zero on the seven clips whose input was already good, where the run only cost 0.8 to 1.5 dB.</li>
+      <li><b>The mask format was out of distribution.</b> Both experts were trained on DepthSplat renders with DepthSplat's mask. A 3DGS render needs its void marked differently, and the segment mask was a hand-built substitute for something the model should have learned. On DepthSplat renders the pilot was ahead, and the input explains that result too.</li>
+    </ul>
+    <p>Not all of the loss is the metric's fault. I tested whether the low-noise drop was only a matter of pixel-exactness, and it was not: removing each clip's colour offset recovers 0.3 of 2.3 dB, the gap is as large at one eighth of the resolution, and shifting the frames in time or space recovers almost nothing. The low-noise expert generates content again at coarse scale instead of refining it. The likely reason is that the high-noise expert is pinned to the render before every step, and the low-noise expert then runs 12 steps with nothing anchoring it to the input. With the handoff at σ 0.9 and 25 free steps the drop was 5.6 dB, at σ 0.7 it was 2.5 dB, and the pilot expert that ran 3 steps from σ 0.29 improved on its input.</p>
+    <p>That is also why LPIPS stays behind GSFixer. Regenerated content that leaves the scene is wrong perceptually too, as in the fourth row of the figure. The next steps would have been a low-noise condition that marks which pixels of the handoff are untrusted, and a later handoff. Neither was run.</p>
   </div>
 
   <div class="stopped">
